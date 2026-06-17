@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { AssetFile, ImageFormat, ProcessingOptions } from '../types';
+import type { AssetFile, ImageFormat, ProcessingOptions, WorkerRequest, WorkerResponse } from '../types';
 
 interface FileEntry {
   file: File;
@@ -229,7 +229,7 @@ export const useStore = create<AppState>((set, get) => ({
 
     activeHandlers.set(currentId, seq);
 
-    const handler = (e: MessageEvent) => {
+    const handler = (e: MessageEvent<WorkerResponse>) => {
       const res = e.data;
       if (res.id !== currentId) return;
       if (activeHandlers.get(currentId) !== seq) return;
@@ -260,11 +260,11 @@ export const useStore = create<AppState>((set, get) => ({
 
     if (buffersCached.has(currentId)) {
       // Worker already has the original buffer — just send new options
-      w.postMessage({ id: currentId, action: 'PROCESS', options });
+      w.postMessage({ id: currentId, action: 'PROCESS', options } satisfies WorkerRequest);
     } else {
       asset.file.arrayBuffer().then(buffer => {
         buffersCached.add(currentId);
-        w.postMessage({ id: currentId, action: 'PROCESS', buffer, options }, [buffer]);
+        w.postMessage({ id: currentId, action: 'PROCESS', buffer, options } satisfies WorkerRequest, [buffer]);
       });
     }
   },

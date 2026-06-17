@@ -21,7 +21,7 @@ export default function FileUploader() {
       clearState();
       const entries = Array.from(fileList).map(file => ({
         file,
-        relativePath: (file as any).webkitRelativePath || undefined,
+        relativePath: file.webkitRelativePath || undefined,
       }));
       addAssets(entries);
     },

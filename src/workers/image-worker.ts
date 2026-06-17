@@ -1,8 +1,10 @@
-import type { ProcessingOptions } from '../types';
+import type { ProcessingOptions, WorkerRequest, WorkerResponse } from '../types';
 
 const imageCache = new Map<string, ArrayBuffer>();
 
-addEventListener('message', async (e: MessageEvent) => {
+const workerPostMessage = postMessage as (msg: WorkerResponse, transfer: Transferable[]) => void;
+
+addEventListener('message', async (e: MessageEvent<WorkerRequest>) => {
   const { id, buffer, options, action } = e.data;
 
   if (action !== 'PROCESS') return;
@@ -17,15 +19,15 @@ addEventListener('message', async (e: MessageEvent) => {
   try {
     const { data, mimeType } = await encodeImage(sourceBuffer, options);
     if (data.byteLength > 0) {
-      postMessage({ id, blob: data, size: data.byteLength, mimeType }, [data] as any);
+      workerPostMessage({ id, blob: data, size: data.byteLength, mimeType }, [data]);
     } else {
       const fallbackType = options.format === 'original' ? 'image/png' : getMimeType(options.format);
       const copy = sourceBuffer.slice(0);
-      postMessage({ id, blob: copy, size: copy.byteLength, mimeType: fallbackType }, [copy] as any);
+      workerPostMessage({ id, blob: copy, size: copy.byteLength, mimeType: fallbackType }, [copy]);
     }
   } catch (err) {
     const copy = sourceBuffer.slice(0);
-    postMessage({ id, blob: copy, size: copy.byteLength, mimeType: '', error: String(err) }, [copy] as any);
+    workerPostMessage({ id, blob: copy, size: copy.byteLength, mimeType: '', error: String(err) }, [copy]);
   }
 });
 
