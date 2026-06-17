@@ -1,3 +1,4 @@
+import { useState, useCallback } from 'react';
 import { useStore } from '../store/useStore';
 
 export default function ExportButton() {
@@ -5,13 +6,16 @@ export default function ExportButton() {
   const selectedAssetId = useStore(s => s.selectedAssetId);
   const isProcessing = useStore(s => s.isProcessing);
   const format = useStore(s => s.format);
+  const [downloading, setDownloading] = useState(false);
 
   const selectedAsset = assets.find(a => a.id === selectedAssetId);
-  const hasCompressed = assets.some(a => a.status === 'done' && a.compressedBlob);
+  const hasCompressed = assets.some(a => a.status === 'done' && a.compressedBlob) ||
+    assets.some(a => a.status === 'processing' && a.compressedBlob);
   const hasMultiple = assets.length > 1;
 
-  const downloadSingle = async () => {
+  const downloadSingle = useCallback(async () => {
     if (!selectedAsset?.compressedBlob) return;
+    setDownloading(true);
     const ext = format === 'jpeg' ? 'jpg' : format;
     const name = selectedAsset.name.replace(/\.[^.]+$/, '') + `.${ext}`;
     const url = URL.createObjectURL(selectedAsset.compressedBlob);
@@ -20,9 +24,11 @@ export default function ExportButton() {
     a.download = name;
     a.click();
     URL.revokeObjectURL(url);
-  };
+    setTimeout(() => setDownloading(false), 1200);
+  }, [selectedAsset, format]);
 
-  const downloadAll = async () => {
+  const downloadAll = useCallback(async () => {
+    setDownloading(true);
     const { default: JSZip } = await import('jszip');
     const zip = new JSZip();
 
@@ -43,7 +49,8 @@ export default function ExportButton() {
     a.download = 'optimized-assets.zip';
     a.click();
     URL.revokeObjectURL(url);
-  };
+    setTimeout(() => setDownloading(false), 1200);
+  }, [assets, format]);
 
   if (!hasCompressed) return null;
 
@@ -51,21 +58,21 @@ export default function ExportButton() {
     <div className="export-actions">
       {selectedAsset?.compressedBlob && (
         <button
-          className="btn btn-primary"
+          className={`btn btn-primary${downloading ? ' btn-done' : ''}`}
           onClick={downloadSingle}
-          disabled={isProcessing}
+          disabled={isProcessing || downloading}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
           </svg>
-          Download Optimized
+          {downloading ? 'Downloaded!' : 'Download Optimized'}
         </button>
       )}
       {hasMultiple && (
         <button
           className="btn btn-secondary"
           onClick={downloadAll}
-          disabled={isProcessing}
+          disabled={isProcessing || downloading}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />

@@ -26,6 +26,7 @@ interface AppState {
   setStripMetadata: (v: boolean) => void;
   updateAsset: (id: string, partial: Partial<AssetFile>) => void;
   reprocessSelected: () => void;
+  clearState: () => void;
   resetAll: () => void;
 }
 
@@ -266,6 +267,14 @@ export const useStore = create<AppState>((set, get) => ({
         w.postMessage({ id: currentId, action: 'PROCESS', buffer, options }, [buffer]);
       });
     }
+  },
+
+  clearState: () => {
+    set({
+      assets: [],
+      selectedAssetId: null,
+      isProcessing: false,
+    });
   },
 
   resetAll: () => {

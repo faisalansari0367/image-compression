@@ -1,6 +1,7 @@
 import { useMemo, useState, useCallback, useRef, useEffect } from 'react';
 import { ReactCompareSlider } from 'react-compare-slider';
 import { useStore } from '../store/useStore';
+import ImageErrorBoundary from './ImageErrorBoundary';
 
 interface ViewTransform {
   zoom: number;
@@ -12,8 +13,6 @@ export default function CompareView() {
   const assets = useStore(s => s.assets);
   const selectedAssetId = useStore(s => s.selectedAssetId);
   const format = useStore(s => s.format);
-  const isProcessing = useStore(s => s.isProcessing);
-
   const asset = assets.find(a => a.id === selectedAssetId);
 
   const cachedUrlRef = useRef<string | null>(null);
@@ -216,24 +215,28 @@ export default function CompareView() {
         {compressedUrl ? (
           <ReactCompareSlider
             itemOne={
-              <div style={{ width: '100%', height: '100%', ...transformStyle }}>
-                <img
-                  src={asset.dataUrl}
-                  alt="Original"
-                  draggable={false}
-                  style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none' }}
-                />
-              </div>
+              <ImageErrorBoundary>
+                <div style={{ width: '100%', height: '100%', ...transformStyle }}>
+                  <img
+                    src={asset.dataUrl}
+                    alt="Original"
+                    draggable={false}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none' }}
+                  />
+                </div>
+              </ImageErrorBoundary>
             }
             itemTwo={
-              <div style={{ width: '100%', height: '100%', ...transformStyle }}>
-                <img
-                  src={compressedUrl}
-                  alt="Compressed"
-                  draggable={false}
-                  style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none' }}
-                />
-              </div>
+              <ImageErrorBoundary>
+                <div style={{ width: '100%', height: '100%', ...transformStyle }}>
+                  <img
+                    src={compressedUrl}
+                    alt="Compressed"
+                    draggable={false}
+                    style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block', pointerEvents: 'none' }}
+                  />
+                </div>
+              </ImageErrorBoundary>
             }
             defaultPosition={50}
             className="compare-slider"
@@ -248,10 +251,6 @@ export default function CompareView() {
             />
           </div>
         )}
-        <div className={`compare-overlay${isProcessing ? ' visible' : ''}`}>
-          <div className="compare-spinner" />
-          <span>Optimizing...</span>
-        </div>
       </div>
       <div className="compare-labels">
         <span className="compare-label left">Original</span>

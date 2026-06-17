@@ -10,7 +10,7 @@ const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: 'savings', label: 'Savings' },
 ];
 
-export default function AssetList() {
+export default function AssetList({ maxHeight = 200 }: { maxHeight?: number }) {
   const assets = useStore(s => s.assets);
   const selectedAssetId = useStore(s => s.selectedAssetId);
   const selectAsset = useStore(s => s.selectAsset);
@@ -77,7 +77,7 @@ export default function AssetList() {
           ))}
         </div>
       </div>
-      <div className="asset-list-items">
+      <div className="asset-list-items" style={{ '--asset-list-height': `${maxHeight}px` } as React.CSSProperties}>
         {sortedAssets.map(asset => {
           const isSelected = asset.id === selectedAssetId;
           const save = asset.compressedSize != null && asset.size > 0

@@ -1,17 +1,16 @@
-import { useState } from 'react';
+import { useCallback } from 'react';
 import { useStore } from '../store/useStore';
 import type { ImageFormat } from '../types';
+import { PanelSection, PillGroup } from './ui/controls';
 
 const FORMATS: { value: ImageFormat; label: string }[] = [
   { value: 'webp', label: 'WebP' },
   { value: 'avif', label: 'AVIF' },
-  { value: 'jpeg', label: 'MozJPEG' },
+  { value: 'jpeg', label: 'JPEG' },
   { value: 'png', label: 'PNG' },
 ];
 
 export default function AdvancedSettings() {
-  const [open, setOpen] = useState(false);
-
   const format = useStore(s => s.format);
   const setFormat = useStore(s => s.setFormat);
   const maxWidth = useStore(s => s.maxWidth);
@@ -22,84 +21,57 @@ export default function AdvancedSettings() {
   const setStripMetadata = useStore(s => s.setStripMetadata);
   const reprocessSelected = useStore(s => s.reprocessSelected);
 
-  const handleChange = (fn: (v: any) => void) => (val: any) => {
-    fn(val);
+  const commit = useCallback(() => {
     setTimeout(reprocessSelected, 50);
-  };
+  }, [reprocessSelected]);
 
   return (
-    <div className="advanced-settings">
-      <button
-        className="advanced-toggle"
-        onClick={() => setOpen(o => !o)}
-      >
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          style={{ transform: open ? 'rotate(90deg)' : 'rotate(0deg)', transition: 'transform 0.2s' }}
-        >
-          <path d="M9 18l6-6-6-6" />
-        </svg>
-        Advanced Settings
-      </button>
+    <PanelSection title="Advanced Settings">
+      <PillGroup label="Format" options={FORMATS} value={format} onChange={v => { setFormat(v); commit(); }} />
 
-      {open && (
-        <div className="advanced-panel">
-          <div className="advanced-field">
-            <label>Output Format</label>
-            <div className="format-tabs">
-              {FORMATS.map(f => (
-                <button
-                  key={f.value}
-                  className={`format-tab ${format === f.value ? 'active' : ''}`}
-                  onClick={() => handleChange(setFormat)(f.value)}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="advanced-field">
-            <label>Max Width {maxWidth > 0 ? `(${maxWidth}px)` : '(original)'}</label>
-            <input
-              type="range"
-              min={0}
-              max={4000}
-              step={100}
-              value={maxWidth}
-              onChange={e => handleChange(setMaxWidth)(Number(e.target.value))}
-            />
-          </div>
-
-          <div className="advanced-field">
-            <label>Max Height {maxHeight > 0 ? `(${maxHeight}px)` : '(original)'}</label>
-            <input
-              type="range"
-              min={0}
-              max={4000}
-              step={100}
-              value={maxHeight}
-              onChange={e => handleChange(setMaxHeight)(Number(e.target.value))}
-            />
-          </div>
-
-          <div className="advanced-field checkbox">
-            <label>
-              <input
-                type="checkbox"
-                checked={stripMetadata}
-                onChange={e => handleChange(setStripMetadata)(e.target.checked)}
-              />
-              Strip metadata (EXIF, etc.)
-            </label>
-          </div>
+      <div className="advanced-dim-row">
+        <div className="advanced-dim-field">
+          <label htmlFor="dim-w">Width</label>
+          <input
+            id="dim-w"
+            className="advanced-dim-input"
+            type="number"
+            min={0}
+            max={10000}
+            step={1}
+            value={maxWidth}
+            placeholder="Auto"
+            aria-label="Max width in pixels"
+            onChange={e => { setMaxWidth(Number(e.target.value)); commit(); }}
+          />
         </div>
-      )}
-    </div>
+        <div className="advanced-dim-field">
+          <label htmlFor="dim-h">Height</label>
+          <input
+            id="dim-h"
+            className="advanced-dim-input"
+            type="number"
+            min={0}
+            max={10000}
+            step={1}
+            value={maxHeight}
+            placeholder="Auto"
+            aria-label="Max height in pixels"
+            onChange={e => { setMaxHeight(Number(e.target.value)); commit(); }}
+          />
+        </div>
+      </div>
+
+      <div className="advanced-field checkbox">
+        <label>
+          <input
+            type="checkbox"
+            checked={stripMetadata}
+            onChange={e => { setStripMetadata(e.target.checked); commit(); }}
+          />
+          Strip metadata
+        </label>
+      </div>
+    </PanelSection>
   );
 }

@@ -17,14 +17,11 @@ export default function MetricsBadge() {
 
   const asset = assets.find(a => a.id === selectedAssetId);
 
-  const cachedValues = useRef<{ size: number; ratio: string; savings: number } | null>(null);
+  const cachedValues = useRef<{ size: number; savings: number } | null>(null);
 
   if (asset?.compressedSize != null && (asset.status === 'done' || cachedValues.current?.size !== asset.compressedSize)) {
     cachedValues.current = {
       size: asset.compressedSize,
-      ratio: asset.size > 0 && asset.compressedSize > 0
-        ? (asset.compressedSize / asset.size).toFixed(2)
-        : '—',
       savings: asset.size > 0
         ? Math.round((1 - asset.compressedSize / asset.size) * 100)
         : 0,
@@ -42,7 +39,6 @@ export default function MetricsBadge() {
   const originalSize = asset?.size ?? 0;
   const compressedSize = cachedValues.current?.size ?? 0;
   const savings = cachedValues.current?.savings ?? 0;
-  const ratio = cachedValues.current?.ratio ?? '—';
 
   const hasData = !!(asset && cachedValues.current);
 
@@ -56,33 +52,43 @@ export default function MetricsBadge() {
   return (
     <div className="metrics-badge">
       {isProcessing && <div className="metrics-loading-bar" />}
-      {asset.originalDimensions && (
-        <div className="metrics-dims">
-          {asset.originalDimensions.width} × {asset.originalDimensions.height}
-        </div>
-      )}
       <div className={`metrics-list ${isProcessing && hasData ? 'metrics-list-dimmed' : ''}`}>
-        <div className="metrics-row-item">
-          <span className="metrics-row-label">Original</span>
-          <span className="metrics-row-value">{formatSize(originalSize)}</span>
-        </div>
-        <div className="metrics-row-item">
-          <span className="metrics-row-label">Compressed</span>
-          <span className="metrics-row-value">
-            {hasData ? formatSize(compressedSize) : '—'}
-          </span>
+        <div className="quality-compare">
+          <span className="qc-lbl">Original</span>
+          <div className="qc-bar">
+            <div className="qc-track">
+              <div className="qc-fill qc-fill-orig" />
+            </div>
+            <span className="qc-val">{formatSize(originalSize)}</span>
+          </div>
+          <span className="qc-lbl">Compressed</span>
+          <div className="qc-bar">
+            <div className="qc-track">
+              <div
+                className="qc-fill qc-fill-comp"
+                style={{ width: originalSize > 0 ? `${Math.min(100, (compressedSize / originalSize) * 100)}%` : '0%' }}
+              />
+            </div>
+            <span className="qc-val">{hasData ? formatSize(compressedSize) : '—'}</span>
+          </div>
         </div>
         <div className="metrics-sep" />
-        <div className="metrics-row-item metrics-row-savings">
-          <span className="metrics-row-label">Savings</span>
-          <span className={`metrics-row-value ${hasData ? (savings >= 0 ? 'positive' : 'negative') : ''}`}>
-            {hasData ? `${savings >= 0 ? '−' : '+'}${Math.abs(savings)}%` : '—'}
-          </span>
-        </div>
-        <div className="metrics-row-item">
-          <span className="metrics-row-label">Ratio</span>
-          <span className="metrics-row-value">{hasData ? `${ratio}×` : '—'}</span>
-        </div>
+        {hasData && (
+          <div className="metrics-row-item">
+            <span className="metrics-row-label">Savings</span>
+            <span className={`metrics-row-value ${savings >= 0 ? 'positive' : 'negative'}`}>
+              {savings >= 0 ? '−' : '+'}{Math.abs(savings)}%
+            </span>
+          </div>
+        )}
+        {asset.originalDimensions && (
+          <div className="metrics-row-item">
+            <span className="metrics-row-label">Dimensions</span>
+            <span className="metrics-row-value dims">
+              {asset.originalDimensions.width} × {asset.originalDimensions.height}
+            </span>
+          </div>
+        )}
       </div>
       <div className="metrics-presets">
         <span className="metrics-presets-label">Quality</span>
