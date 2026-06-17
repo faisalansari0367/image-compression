@@ -89,7 +89,7 @@ export default function App() {
           </div>
           <div className="landing-footer">
             <span>v0.1.0</span>
-            <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/faisalansari0367/squash" target="_blank" rel="noopener noreferrer">GitHub</a>
           </div>
         </main>
       ) : (

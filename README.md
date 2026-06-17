@@ -1,73 +1,64 @@
-# React + TypeScript + Vite
+# Squash
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> Privacy-first, lightning-fast image optimization — all in your browser.
 
-Currently, two official plugins are available:
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Try it now:** [image-compression-hazel.vercel.app](https://image-compression-hazel.vercel.app)
 
-## React Compiler
+![Screenshot placeholder — comparison slider showing original vs compressed](screenshot.png)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Key Features
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Total Privacy** — No files ever leave your device. Every byte is processed locally via WebAssembly and Web Workers.
+- **High Performance** — Multi-threaded image encoding powered by OffscreenCanvas and a dedicated worker pool.
+- **Professional Tooling** — Side-by-side comparison slider, real-time quality feedback, per-image dimension and format controls, and ZIP export for batch processing.
+- **Modern Formats** — Convert to WebP, AVIF, JPEG, or PNG with granular quality sliders and optional metadata stripping.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## The Why
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Most image optimizers ask you to upload files to a remote server — trading your privacy for convenience. **Squash** flips that model. It runs entirely in the browser using WebAssembly codecs and a background Web Worker, so your images never cross the network. You get desktop-class compression speeds, full format control, and a polished comparison workflow — without trusting a third party with your files.
+
+---
+
+## Quick Start
+
+```sh
+git clone https://github.com/faisalansari0367/squash.git
+cd squash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Open `http://localhost:5173` in your browser. Drop an image and start compressing.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+---
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+## Technology Stack
+
+| Layer | Library |
+|---|---|
+| Framework | React 19 |
+| Build | Vite 8 |
+| State | Zustand |
+| Image Encoding | OffscreenCanvas + `createImageBitmap` |
+| Worker | Dedicated Web Worker (ES modules) |
+| Comparison | `react-compare-slider` |
+| ZIP Export | JSZip |
+| Languages | TypeScript, CSS |
+
+---
+
+## Contribution & Feedback
+
+Squash is open-source and welcomes contributors. If you find a bug, have an idea, or want to improve the codebase:
+
+- Open an [issue](https://github.com/faisalansari0367/squash/issues) for bugs or feature requests.
+- Submit a pull request — the codebase is intentionally small and surgical.
+- Suggesting a feature? Consider opening a discussion first to align on the approach.
+
+All contributions are governed by the [MIT License](LICENSE).
