@@ -53,6 +53,68 @@ Open `http://localhost:5173` in your browser. Drop an image and start compressin
 
 ---
 
+## Embed as a Plugin
+
+Squash exposes a plugin contract so you can embed it as an image optimizer inside your own application — perfect for admin panels, CMS dashboards, or any app that needs client-side image compression.
+
+### React Integration
+
+Wrap the optimizer with `PluginProvider` and define your custom actions:
+
+```tsx
+import { PluginProvider, defineConfig } from 'squash/plugin';
+import { ImageOptimizer } from 'squash';
+
+function AdminPanel() {
+  return (
+    <PluginProvider config={defineConfig({
+      actions: [
+        {
+          id: 'save-to-cdn',
+          label: 'Save to CDN',
+          variant: 'primary',
+          async onProcessComplete(blob, fileName, mimeType) {
+            const form = new FormData();
+            form.append('file', blob, fileName);
+            await fetch('/api/upload', { method: 'POST', body: form });
+          },
+        },
+      ],
+      allowedOrigin: 'https://admin.example.com',
+    })}>
+      <ImageOptimizer />
+    </PluginProvider>
+  );
+}
+```
+
+### Iframe Integration (No React)
+
+If you render Squash in an `<iframe>`, the app automatically detects the parent context and sends the compressed file via `postMessage`. Listen on the parent side:
+
+```ts
+window.addEventListener('message', (e) => {
+  if (e.data?.channel !== 'squash:optimizer') return;
+  // Always verify origin
+  if (e.origin !== 'https://squash.vercel.app') return;
+
+  const { type, payload } = e.data;
+  if (type === 'COMPLETE' && payload.blob) {
+    // payload.blob, payload.fileName, payload.mimeType
+    uploadToCdn(payload.blob, payload.fileName);
+  }
+});
+```
+
+### Plugin Contract
+
+| Field | Type | Description |
+|---|---|---|
+| `actions` | `CustomAction[]` | Buttons shown instead of "Download" when embedded |
+| `allowedOrigin` | `string` | Restrict postMessage to this origin (`'*'` for any) |
+| `themeOverride` | `ThemeOverride` | CSS variable overrides to match host branding |
+| `hooks` | `Hooks` | Lifecycle hooks: `beforeOptimize`, `afterOptimize` |
+
 ## Contribution & Feedback
 
 Squash is open-source and welcomes contributors. If you find a bug, have an idea, or want to improve the codebase:
