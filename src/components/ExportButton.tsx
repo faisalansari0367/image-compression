@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useStore } from '../store/useStore';
 import { usePluginActions } from '../plugin/usePlugin';
+import { trackEvent } from '../utils/analytics';
 
 export default function ExportButton() {
   const assets = useStore(s => s.assets);
@@ -27,6 +28,11 @@ export default function ExportButton() {
     a.download = name;
     a.click();
     URL.revokeObjectURL(url);
+    trackEvent('image_downloaded', {
+      format,
+      fileSize: selectedAsset.compressedBlob.size,
+      fileName: name,
+    });
     setTimeout(() => setDownloading(false), 1200);
   }, [selectedAsset, format]);
 
@@ -52,6 +58,11 @@ export default function ExportButton() {
     a.download = 'optimized-assets.zip';
     a.click();
     URL.revokeObjectURL(url);
+    trackEvent('zip_downloaded', {
+      format,
+      imageCount: done.length,
+      zipSize: blob.size,
+    });
     setTimeout(() => setDownloading(false), 1200);
   }, [assets, format]);
 
@@ -66,6 +77,11 @@ export default function ExportButton() {
       format === 'png' ? 'image/png' :
       'application/octet-stream'
     );
+    trackEvent('plugin_action_executed', {
+      actionId,
+      format,
+      fileSize: selectedAsset.compressedBlob.size,
+    });
     await executeAction(actionId, selectedAsset.compressedBlob, name, mimeType);
   }, [selectedAsset, format, executeAction]);
 
@@ -74,6 +90,11 @@ export default function ExportButton() {
     const ext = format === 'jpeg' ? 'jpg' : format;
     const name = selectedAsset.name.replace(/\.[^.]+$/, '') + `.${ext}`;
     const mimeType = selectedAsset.compressedBlob.type || 'application/octet-stream';
+    trackEvent('image_saved_to_cdn', {
+      format,
+      fileSize: selectedAsset.compressedBlob.size,
+      fileName: name,
+    });
     sendToParent(selectedAsset.compressedBlob, name, mimeType);
   }, [selectedAsset, format, sendToParent]);
 

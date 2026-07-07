@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { useStore } from '../store/useStore';
+import { trackEvent } from '../utils/analytics';
 
 const PRESETS = [
   { value: 100, label: 'Maximum Quality' },
@@ -42,7 +43,8 @@ export default function MetricsBadge() {
 
   const hasData = !!(asset && cachedValues.current);
 
-  const handlePreset = (value: number) => {
+  const handlePreset = (value: number, label: string) => {
+    trackEvent('quality_preset_selected', { preset: label, quality: value });
     setQuality(value);
     reprocessSelected();
   };
@@ -97,7 +99,7 @@ export default function MetricsBadge() {
             <button
               key={p.value}
               className={`metrics-preset-btn ${quality === p.value ? 'active' : ''}`}
-              onClick={() => handlePreset(p.value)}
+              onClick={() => handlePreset(p.value, p.label)}
             >
               {p.label}
             </button>

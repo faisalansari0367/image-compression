@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import FileUploader from './components/FileUploader';
 import AssetList from './components/AssetList';
 import CompareView from './components/CompareSlider';
@@ -62,8 +63,10 @@ export default function App() {
   }, [addAssets]);
 
   return (
-    <div className="app">
-      <header className="app-header">
+    <>
+      <Analytics />
+      <div className="app">
+        <header className="app-header">
         <div className="app-header-inner">
           <img src="/favicon.svg" alt="" width="22" height="22" className="app-logo" />
           <h1 className="app-title">Squash</h1>
@@ -123,6 +126,7 @@ export default function App() {
           </aside>
         </main>
       )}
-    </div>
+      </div>
+    </>
   );
 }

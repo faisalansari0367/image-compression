@@ -1,5 +1,6 @@
 import { useRef, useCallback, useEffect, useState } from 'react';
 import { useStore, filesFromDrop } from '../store/useStore';
+import { trackEvent } from '../utils/analytics';
 
 export default function FileUploader() {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -23,6 +24,10 @@ export default function FileUploader() {
         file,
         relativePath: file.webkitRelativePath || undefined,
       }));
+      trackEvent('images_uploaded', {
+        count: entries.length,
+        totalSize: Array.from(fileList).reduce((acc, f) => acc + f.size, 0),
+      });
       addAssets(entries);
     },
     [addAssets, clearState]
@@ -35,6 +40,10 @@ export default function FileUploader() {
       clearState();
       const files = await filesFromDrop(e.dataTransfer);
       if (files.length > 0) {
+        trackEvent('images_dropped', {
+          count: files.length,
+          totalSize: files.reduce((acc, f) => acc + f.file.size, 0),
+        });
         addAssets(files);
       }
     },
@@ -49,11 +58,13 @@ export default function FileUploader() {
   };
 
   const openFiles = useCallback((e: React.MouseEvent) => {
+    trackEvent('file_picker_opened');
     e.stopPropagation();
     inputRef.current?.click();
   }, []);
 
   const openFolder = useCallback((e: React.MouseEvent) => {
+    trackEvent('folder_picker_opened');
     e.stopPropagation();
     folderInputRef.current?.click();
   }, []);

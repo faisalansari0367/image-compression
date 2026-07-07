@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { useStore } from '../store/useStore';
+import { trackEvent } from '../utils/analytics';
 
 type SortKey = 'name' | 'size' | 'savings';
 type SortDir = 'asc' | 'desc';
@@ -47,14 +48,15 @@ export default function AssetList({ maxHeight = 200 }: { maxHeight?: number }) {
     return list;
   }, [assets, sortKey, sortDir]);
 
-  const toggleSort = (key: SortKey) => {
+  const toggleSort = useCallback((key: SortKey) => {
+    trackEvent('asset_list_sorted', { sortKey: key });
     if (sortKey === key) {
       setSortDir(d => (d === 'asc' ? 'desc' : 'asc'));
     } else {
       setSortKey(key);
       setSortDir(key === 'name' ? 'asc' : 'desc');
     }
-  };
+  }, [sortKey]);
 
   if (assets.length === 0) return null;
 
@@ -87,7 +89,10 @@ export default function AssetList({ maxHeight = 200 }: { maxHeight?: number }) {
             <div
               key={asset.id}
               className={`asset-item ${isSelected ? 'selected' : ''}`}
-              onClick={() => selectAsset(asset.id)}
+              onClick={() => {
+                trackEvent('asset_selected', { assetName: asset.name });
+                selectAsset(asset.id);
+              }}
             >
               <div className="asset-thumb">
                 <img src={asset.dataUrl} alt={asset.name} />
@@ -106,7 +111,11 @@ export default function AssetList({ maxHeight = 200 }: { maxHeight?: number }) {
               )}
               <button
                 className="asset-remove"
-                onClick={e => { e.stopPropagation(); removeAsset(asset.id); }}
+                onClick={e => {
+                  e.stopPropagation();
+                  trackEvent('asset_removed', { assetName: asset.name });
+                  removeAsset(asset.id);
+                }}
               >
                 ×
               </button>

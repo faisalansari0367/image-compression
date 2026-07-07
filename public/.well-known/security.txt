@@ -1,0 +1,3 @@
+Contact: https://github.com/faisalansari0367/squash/security
+Expires: 2027-07-07T00:00:00.000Z
+Preferred-Languages: en

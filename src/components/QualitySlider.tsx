@@ -1,5 +1,6 @@
 import { useCallback, useRef } from 'react';
 import { useStore } from '../store/useStore';
+import { trackEvent } from '../utils/analytics';
 import { LabelledSlider } from './ui/controls';
 
 export default function QualitySlider() {
@@ -13,6 +14,11 @@ export default function QualitySlider() {
     timerRef.current = setTimeout(() => reprocessSelected(), 250);
   }, [reprocessSelected]);
 
+  const handleQualityChange = useCallback((value: number) => {
+    setQuality(value);
+    trackEvent('quality_slider_changed', { quality: value });
+  }, [setQuality]);
+
   return (
     <div className="quality-slider">
       <LabelledSlider
@@ -22,7 +28,7 @@ export default function QualitySlider() {
         max={100}
         step={1}
         unit="%"
-        onChange={setQuality}
+        onChange={handleQualityChange}
         onCommit={scheduleReprocess}
       />
     </div>

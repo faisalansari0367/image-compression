@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { useStore } from '../store/useStore';
+import { trackEvent } from '../utils/analytics';
 import type { ImageFormat } from '../types';
 import { PanelSection, PillGroup } from './ui/controls';
 
@@ -25,9 +26,37 @@ export default function AdvancedSettings() {
     setTimeout(reprocessSelected, 50);
   }, [reprocessSelected]);
 
+  const handleFormatChange = (v: ImageFormat) => {
+    trackEvent('advanced_format_changed', { format: v });
+    setFormat(v);
+    commit();
+  };
+
+  const handleWidthChange = (value: number) => {
+    if (value > 0) {
+      trackEvent('advanced_width_set', { width: value });
+    }
+    setMaxWidth(value);
+    commit();
+  };
+
+  const handleHeightChange = (value: number) => {
+    if (value > 0) {
+      trackEvent('advanced_height_set', { height: value });
+    }
+    setMaxHeight(value);
+    commit();
+  };
+
+  const handleMetadataToggle = (checked: boolean) => {
+    trackEvent('advanced_metadata_stripped', { stripped: checked });
+    setStripMetadata(checked);
+    commit();
+  };
+
   return (
     <PanelSection title="Advanced Settings">
-      <PillGroup label="Format" options={FORMATS} value={format} onChange={v => { setFormat(v); commit(); }} />
+      <PillGroup label="Format" options={FORMATS} value={format} onChange={handleFormatChange} />
 
       <div className="advanced-dim-row">
         <div className="advanced-dim-field">
@@ -42,7 +71,7 @@ export default function AdvancedSettings() {
             value={maxWidth}
             placeholder="Auto"
             aria-label="Max width in pixels"
-            onChange={e => { setMaxWidth(Number(e.target.value)); commit(); }}
+            onChange={e => handleWidthChange(Number(e.target.value))}
           />
         </div>
         <div className="advanced-dim-field">
@@ -57,7 +86,7 @@ export default function AdvancedSettings() {
             value={maxHeight}
             placeholder="Auto"
             aria-label="Max height in pixels"
-            onChange={e => { setMaxHeight(Number(e.target.value)); commit(); }}
+            onChange={e => handleHeightChange(Number(e.target.value))}
           />
         </div>
       </div>
@@ -67,7 +96,7 @@ export default function AdvancedSettings() {
           <input
             type="checkbox"
             checked={stripMetadata}
-            onChange={e => { setStripMetadata(e.target.checked); commit(); }}
+            onChange={e => handleMetadataToggle(e.target.checked)}
           />
           Strip metadata
         </label>
